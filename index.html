@@ -1,0 +1,841 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+.lottery-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.lottery-link{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);text-decoration:none;font-weight:600;min-height:44px}
+.lottery-link:hover{border-color:var(--accent);color:var(--accent)}
+.lottery-link small{font-size:11px;color:var(--muted);font-weight:500}
+</style></head><body>
+<title>Lotolab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: o volante (grade de dezenas) é o eixo da página; cabeçalho enxuto, abas fixas, uma coluna de até 760px */
+:root{
+  --bg:#F1F4F2; --surface:#FFFFFF; --surface-2:#E6EBE8; --ink:#14201B; --muted:#586861; --line:#D2DAD6;
+  --accent-l:#08804A; --accent-d:#3DD184; --accent:var(--accent-l); --on-accent:#FFFFFF;
+  --warn-bg:#FFF1CF; --warn-ink:#5C3F00;
+  --f-display:'Archivo',system-ui,sans-serif; --f-body:'Inter',system-ui,sans-serif; --f-num:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+:root[data-game="mega"]{--accent-l:#08804A;--accent-d:#3DD184}
+:root[data-game="facil"]{--accent-l:#8A2BA3;--accent-d:#D08BE6}
+:root[data-game="quina"]{--accent-l:#2B52C4;--accent-d:#8AA6FF}
+:root[data-game="mania"]{--accent-l:#B94608;--accent-d:#FF9D5E}
+:root[data-game="dupla"]{--accent-l:#BE2535;--accent-d:#FF8892}
+:root[data-game="dia"]{--accent-l:#7A5C00;--accent-d:#F2C84B}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1311; --surface:#151C19; --surface-2:#1F2824; --ink:#E7EFEB; --muted:#94A59D; --line:#2A3631;
+    --accent:var(--accent-d); --on-accent:#06130C; --warn-bg:#3A2D0B; --warn-ink:#F3D58A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1311; --surface:#151C19; --surface-2:#1F2824; --ink:#E7EFEB; --muted:#94A59D; --line:#2A3631;
+  --accent:var(--accent-d); --on-accent:#06130C; --warn-bg:#3A2D0B; --warn-ink:#F3D58A; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);
+  padding-block:0 120px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header,.tabs,main,footer{max-width:1180px;margin-inline:auto}
+h1,h2{font-family:var(--f-display);margin:0;letter-spacing:-.01em}
+h1{font-size:24px;font-weight:800;line-height:1.1}
+h2{font-size:17px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+.brand{display:flex;align-items:center;gap:12px;padding-top:16px}
+.brand p{font-size:13px;color:var(--muted)}
+.mark{width:36px;height:36px;flex:none;color:var(--accent)}
+.games{display:flex;gap:8px;overflow-x:auto;padding:14px 0 12px;scrollbar-width:none}
+.games::-webkit-scrollbar{display:none}
+.g{flex:none;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:600 14px var(--f-body);cursor:pointer;min-height:40px}
+.g i{width:8px;height:8px;border-radius:50%}
+.g[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+.tabs button{appearance:none;border:0;background:none;padding:13px 2px;font:600 14px var(--f-body);color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pane{display:grid;gap:22px;padding-top:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+.sec{display:grid;gap:10px;padding-top:18px;border-top:1px solid var(--line);min-width:0}
+.note{font-size:13px;color:var(--muted)}
+.banner{background:var(--warn-bg);color:var(--warn-ink);padding:12px 14px;border-radius:10px;font-size:14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+select,input[type=number],input[type=text],textarea{font:16px var(--f-body);padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%;min-width:0}
+textarea{font-family:var(--f-num);font-size:14px;resize:vertical}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{appearance:none;border:0;background:none;padding:10px 14px;font:600 14px var(--f-body);color:var(--muted);cursor:pointer;min-height:44px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font:700 15px var(--f-body);padding:11px 18px;border-radius:8px;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.big{width:100%;font-size:16px;padding:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+legend{font-size:13px;font-weight:600;color:var(--muted);padding:0;margin-bottom:6px}
+.checks label{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;color:var(--ink);min-height:36px}
+.checks input{width:20px;height:20px;accent-color:var(--accent)}
+.checks[disabled]{opacity:.5}
+dl.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;margin:0}
+dl.stats dt{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+dl.stats dd{margin:2px 0 0;font:600 19px var(--f-num);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(var(--cols,10),minmax(0,1fr));gap:4px}
+.cell{appearance:none;border:0;border-radius:6px;aspect-ratio:1;min-width:0;padding:0;font:600 12px var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink);cursor:pointer;
+  background:color-mix(in srgb,var(--accent) calc(var(--h,0)*100%),var(--surface-2))}
+.cell.hi{color:var(--on-accent)}
+.cell.sel{outline:2px solid var(--ink);outline-offset:1px}
+.pick .cell{background:var(--surface-2);border:1px solid var(--line)}
+.pick .cell.f{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pick .cell.x{text-decoration:line-through;opacity:.4}
+.ramp{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--surface-2),var(--accent))}
+.legend{display:flex;justify-content:space-between;font:12px var(--f-num);color:var(--muted);gap:12px}
+.info{font-size:14px;min-height:42px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;gap:6px;align-items:baseline;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:13px var(--f-num)}
+.chip b{font-weight:600}
+.chip em{font-style:normal;color:var(--muted);font-size:12px}
+.bars{display:flex;gap:4px;height:170px}
+.bar{flex:1;min-width:0;display:grid;grid-template-rows:1fr auto auto;justify-items:center;gap:2px}
+.col{width:100%;display:flex;align-items:flex-end}
+.col i{display:block;width:100%;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px}
+.bar.off .col i{opacity:.38}
+.bar b{font:600 10px var(--f-num);font-variant-numeric:tabular-nums}
+.bar span{font:10px var(--f-num);color:var(--muted)}
+.list{list-style:none;margin:0;padding:0}
+.game{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.game:first-child{border-top:0}
+.gi{font:600 12px var(--f-num);color:var(--muted);padding-top:7px}
+.nums{display:flex;flex-wrap:wrap;gap:6px}
+.b{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 4px;border-radius:15px;font:600 13px var(--f-num);font-variant-numeric:tabular-nums;background:var(--surface-2)}
+.b.fx{background:var(--accent);color:var(--on-accent)}
+.b.m{background:var(--ink);color:var(--bg)}
+.meta{font-size:12px;color:var(--muted);margin-top:6px}
+.tag{display:inline-block;font:600 12px var(--f-num);padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent);margin-left:6px}
+.mini{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 10px;font:600 13px var(--f-body);cursor:pointer;min-height:36px}
+.how{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px}
+.foot{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;display:grid;gap:6px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1}
+.copybox{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:grid;gap:10px;
+  padding:16px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px))}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+<style>
+/* Lotolab 2026 — visual refresh */
+:root{--bg:#071426;--surface:#0d2038;--surface-2:#142b47;--ink:#edf6ff;--muted:#9db2c9;--line:#244361;
+--accent-l:#00b978;--accent-d:#42e6a2;--accent:var(--accent-l);--on-accent:#031b15;
+--warn-bg:#3c3215;--warn-ink:#ffe28a}
+:root[data-game="facil"]{--accent-l:#b14bd0;--accent-d:#e2a1f5}
+:root[data-game="quina"]{--accent-l:#3989f6;--accent-d:#8fc0ff}
+:root[data-game="mania"]{--accent-l:#f28a2c;--accent-d:#ffc078}
+:root[data-game="dupla"]{--accent-l:#ed5266;--accent-d:#ff9ca9}
+:root[data-game="dia"]{--accent-l:#e7b82c;--accent-d:#ffe27a}
+body{background:radial-gradient(ellipse at 12% 0%,#123456 0,transparent 34%),var(--bg);color:var(--ink);padding-bottom:36px}
+header{padding:8px 0 0}
+.brand{padding:20px 0 12px}
+.mark{filter:drop-shadow(0 0 12px color-mix(in srgb,var(--accent) 55%,transparent))}
+h1{font-size:30px;letter-spacing:-.04em}
+.brand p{color:var(--muted)}
+.games{padding:16px 0}
+.g{background:#0c1e34;border-color:#2a496a;border-radius:999px;padding:10px 16px}
+.g[aria-selected="true"]{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent),0 8px 24px #0005}
+.tabs{border:1px solid #244361;border-radius:14px 14px 0 0;background:#0b1b30;overflow:auto}
+.tabs button{padding:15px 8px}
+.pane{gap:18px;padding-top:20px}
+.card{background:linear-gradient(145deg,#102744,#0b1d33);border:1px solid #28496b;border-radius:16px;padding:19px;box-shadow:0 12px 32px #0002}
+.sec{border-color:#294663}
+.stats>div{background:#0c2038;border:1px solid #294866;border-radius:12px;padding:12px}
+.stats dd{color:var(--accent-d)}
+.banner{border:1px solid #8d6a1b;border-radius:12px}
+.btn{border-radius:10px;box-shadow:0 7px 18px #0002}
+.btn.big{background:linear-gradient(90deg,#00a96d,#14d18b);border:0;color:#041b14}
+.btn.ghost,.mini{border-color:#315271}
+.cell{border-radius:8px}
+.cell.sel{outline-color:#fff}
+.chip{background:#102744;border-color:#315271}
+.copybox{background:#0c2038;border-color:#315271}
+.foot{border-color:#294663}
+a{color:#66d9ad}
+#dataStatus{padding:13px 15px;background:#0d2742;border:1px solid #2a4b6b;border-radius:12px}
+#liveStatus{font-size:13px;color:var(--muted);margin-top:5px}
+@media(min-width:900px){
+ body{padding-inline:26px}
+ .brand{padding-top:22px}
+ .games{gap:10px}
+ .pane{gap:22px}
+ .card{padding:22px}
+}
+@media(max-width:600px){h1{font-size:25px}.tabs button{font-size:12px}.card{padding:14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<header>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 36 36" aria-hidden="true">
+      <rect x="2" y="2" width="9" height="9" rx="2" fill="currentColor"/><rect x="13.5" y="2" width="9" height="9" rx="2" fill="currentColor" opacity=".25"/><rect x="25" y="2" width="9" height="9" rx="2" fill="currentColor" opacity=".25"/>
+      <rect x="2" y="13.5" width="9" height="9" rx="2" fill="currentColor" opacity=".25"/><rect x="13.5" y="13.5" width="9" height="9" rx="2" fill="currentColor"/><rect x="25" y="13.5" width="9" height="9" rx="2" fill="currentColor" opacity=".25"/>
+      <rect x="2" y="25" width="9" height="9" rx="2" fill="currentColor" opacity=".25"/><rect x="13.5" y="25" width="9" height="9" rx="2" fill="currentColor" opacity=".25"/><rect x="25" y="25" width="9" height="9" rx="2" fill="currentColor"/>
+    </svg>
+    <div><h1>Lotolab</h1><p>Estatística e geração de jogos para as loterias da Caixa</p></div>
+  </div>
+  <div class="games" id="games" role="tablist" aria-label="Loteria"></div>
+</header>
+
+<div class="tabs" id="tabs" role="tablist">
+  <button role="tab" data-tab="analise">Análise</button>
+  <button role="tab" data-tab="gerador">Gerador</button>
+  <button role="tab" data-tab="jogos">Meus jogos</button>
+  <button role="tab" data-tab="dados">Dados</button>
+</div>
+
+<main>
+  <section id="p-analise" class="pane">
+    <div id="simBanner"></div>
+    <div class="toolbar">
+      <label for="win">Período analisado
+        <select id="win">
+          <option value="0">Todo o histórico</option><option value="200">Últimos 200</option><option value="100">Últimos 100</option>
+          <option value="50">Últimos 50</option><option value="20">Últimos 20</option><option value="10">Últimos 10</option>
+        </select>
+      </label>
+      <div class="seg" id="modeSeg" role="group" aria-label="Colorir por">
+        <button data-mode="freq" aria-pressed="true">Frequência</button>
+        <button data-mode="delay" aria-pressed="false">Atraso</button>
+      </div>
+    </div>
+    <dl class="stats" id="stats"></dl>
+    <div class="card">
+      <h2>Volante de calor</h2>
+      <div class="grid" id="heat"></div>
+      <span class="ramp"></span>
+      <div class="legend" id="legend"></div>
+      <p class="info" id="cellInfo"></p>
+    </div>
+    <div class="sec">
+      <h2>Mais sorteados</h2><div class="chips" id="topHot"></div>
+      <h2>Mais atrasados</h2><div class="chips" id="topLate"></div>
+      <p class="note">Atraso é o número de sorteios desde a última vez que a dezena saiu. Isso não faz a dezena “dever” sair: cada sorteio é independente do anterior.</p>
+    </div>
+    <div class="sec"><h2>Pares em cada sorteio</h2><div id="chEven"></div><p class="note" id="nEven"></p></div>
+    <div class="sec"><h2>Soma das dezenas</h2><div id="chSum"></div><p class="note" id="nSum"></p></div>
+    <div class="sec"><h2>Repetidas do sorteio anterior</h2><div id="chRep"></div><p class="note" id="nRep"></p></div>
+  </section>
+
+  <section id="p-gerador" class="pane" hidden>
+    <div class="card">
+      <div class="fields">
+        <label for="kSel">Dezenas por jogo<select id="kSel"></select></label>
+        <label for="qty">Quantidade de jogos<input id="qty" type="number" min="1" max="50" value="6" inputmode="numeric"></label>
+        <label for="strat">Estratégia
+          <select id="strat">
+            <option value="equil">Equilibrado (sorteio com filtros)</option>
+            <option value="hot">Mais frequentes</option>
+            <option value="late">Mais atrasados</option>
+            <option value="mix">Mista (frequentes e atrasados)</option>
+            <option value="rand">Aleatório puro</option>
+          </select>
+        </label>
+        <label for="price">Aposta simples (R$)<input id="price" type="number" min="0" step="0.5" inputmode="decimal"></label>
+      </div>
+      <p class="note" id="kInfo"></p>
+      <fieldset class="checks" id="filters">
+        <legend>Filtros estatísticos (faixa que cobre 80% dos sorteios do período)</legend>
+        <label><input type="checkbox" id="fEven" checked>Pares e ímpares</label>
+        <label><input type="checkbox" id="fSum" checked>Soma das dezenas</label>
+        <label><input type="checkbox" id="fRun" checked>Sequências de números seguidos</label>
+        <label><input type="checkbox" id="fRep" checked>Repetidas do último sorteio</label>
+      </fieldset>
+      <p class="note" id="fNote"></p>
+    </div>
+    <div class="card">
+      <h2>Fixar e excluir dezenas</h2>
+      <p class="note">Toque uma vez para fixar a dezena em todos os jogos e duas vezes para excluí-la.</p>
+      <div class="grid pick" id="pick"></div>
+      <div class="row"><span class="note" id="markInfo"></span><button class="mini" id="clearMarks">Limpar marcações</button></div>
+    </div>
+    <button class="btn big" id="genBtn">Gerar jogos</button>
+    <div id="genOut"></div>
+  </section>
+
+  <section id="p-jogos" class="pane" hidden>
+    <div class="card">
+      <h2>Conferir resultado</h2>
+      <label for="chkIn">Dezenas sorteadas<textarea id="chkIn" rows="2" placeholder="Ex.: 04 11 23 37 48 59"></textarea></label>
+      <div class="row"><button class="mini" id="chkLast">Usar o último sorteio importado</button></div>
+      <p class="info" id="chkMsg"></p>
+    </div>
+    <div id="saved"></div>
+    <div class="row"><button class="btn ghost" id="copyAll">Copiar todos</button><button class="btn ghost" id="clearAll">Apagar todos</button></div>
+  </section>
+
+  <section id="p-dados" class="pane" hidden>
+    <p id="dataStatus"></p>
+    <div class="card">
+      <h2>Atualização automática pela Caixa</h2>
+      <p class="note">Consulta o concurso mais recente publicado no serviço de resultados do Portal Loterias CAIXA. O histórico anterior é preservado; para análise histórica completa, importe também a planilha oficial.</p>
+      <div class="row"><button class="btn" id="refreshAllCaixa">↻ Atualizar as 6 loterias compatíveis</button><button class="btn ghost" id="refreshCaixa">Atualizar esta loteria</button><span id="liveStatus" role="status">Ainda não consultado nesta sessão.</span></div>
+      <p class="note">Fonte: <a href="https://loterias.caixa.gov.br" target="_blank" rel="noopener">Loterias CAIXA</a>. Se o navegador bloquear a consulta, use a importação manual abaixo.</p>
+    </div>
+
+    <div class="card" id="pesquisaLoterias">
+      <h2>Pesquisa rápida — todas as Loterias CAIXA</h2>
+      <p class="note">Pesquise uma modalidade e abra o resultado diretamente na fonte oficial. Os links retornam dados publicados pela CAIXA; a disponibilidade depende do serviço oficial.</p>
+      <label for="buscaLoteria">Buscar modalidade
+        <input id="buscaLoteria" type="search" placeholder="Ex.: Mega-Sena, Federal, +Milionária..." autocomplete="off">
+      </label>
+      <div id="linksLoterias" class="lottery-links"></div>
+      <p class="note">A pesquisa abre a fonte oficial em outra aba. Confira concurso, data e premiação antes de usar os dados.</p>
+    </div>
+    <div class="sec">
+      <h2>Importar resultados reais</h2>
+      <ol class="how">
+        <li>Baixe a planilha de resultados da loteria no <a href="https://loterias.caixa.gov.br" target="_blank" rel="noopener">site da Caixa</a>.</li>
+        <li>Copie as colunas do concurso, da data e das dezenas, sem as colunas de prêmios.</li>
+        <li>Cole abaixo, uma linha por sorteio. Cabeçalhos e datas são ignorados.</li>
+      </ol>
+    </div>
+    <label for="paste">Resultados<textarea id="paste" rows="9" placeholder="2850  03/12/2025  04 11 23 37 48 59&#10;2851  06/12/2025  09 14 22 31 40 58"></textarea></label>
+    <label for="order">Se as linhas não tiverem número de concurso
+      <select id="order"><option value="asc">Estão do mais antigo para o mais recente</option><option value="desc">Estão do mais recente para o mais antigo</option></select>
+    </label>
+    <div class="row"><button class="btn" id="impReplace">Substituir histórico</button><button class="btn ghost" id="impAdd">Acrescentar ao histórico</button></div>
+    <p class="info" id="impMsg" role="status"></p>
+    <div class="row"><button class="mini" id="useSim">Voltar ao exemplo simulado</button></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Loterias são sorteios aleatórios: toda combinação tem a mesma chance de sair. A Lotolab organiza dados e diversifica apostas, mas não prevê resultados.</p>
+  <p>Projeto independente, sem vínculo com a Caixa Econômica Federal. Resultados automáticos dependem da disponibilidade do serviço da Caixa. Apostas apenas para maiores de 18 anos. Jogue com moderação.</p>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="copybox" id="copyBox" hidden>
+  <p class="note">Não foi possível copiar automaticamente. Selecione o texto abaixo e copie.</p>
+  <textarea id="copyArea" rows="6" readonly></textarea>
+  <button class="btn ghost" id="copyClose">Fechar</button>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var pad=function(n){return String(n).padStart(2,'0')};
+var fmt=function(n,d){d=d||0;return n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})};
+var money=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var range=function(a,b){var r=[];for(var i=a;i<=b;i++)r.push(i);return r};
+var plural=function(n,s,p){return n===1?s:p};
+
+var acertos=function(a,b){var o={};for(var i=a;i<=b;i++)o[i]=i+' acertos';return o};
+var G={
+  mega:{name:'Mega-Sena',lo:1,hi:60,pick:6,kmin:6,kmax:20,cols:10,price:6,tiers:{4:'Quadra',5:'Quina',6:'Sena'}},
+  facil:{name:'Lotofácil',lo:1,hi:25,pick:15,kmin:15,kmax:20,cols:5,price:3.5,tiers:acertos(11,15)},
+  quina:{name:'Quina',lo:1,hi:80,pick:5,kmin:5,kmax:15,cols:10,price:3,tiers:{2:'Duque',3:'Terno',4:'Quadra',5:'Quina'}},
+  mania:{name:'Lotomania',lo:0,hi:99,pick:50,kmin:50,kmax:50,cols:10,price:3,tiers:Object.assign({0:'0 acertos'},acertos(15,20))},
+  dupla:{name:'Dupla Sena',lo:1,hi:50,pick:6,kmin:6,kmax:15,cols:10,price:3,tiers:{3:'Terno',4:'Quadra',5:'Quina',6:'Sena'}},
+  dia:{name:'Dia de Sorte',lo:1,hi:31,pick:7,kmin:7,kmax:15,cols:8,price:2.5,tiers:acertos(4,7)}
+};
+var DOT={mega:'#0A9B58',facil:'#A63BC0',quina:'#3B63DC',mania:'#E0661B',dupla:'#D43A4A',dia:'#D9A400'};
+var MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+var TABS=['analise','gerador','jogos','dados'];
+
+/* ---------- estado e persistência ---------- */
+var KEY='lotolab:v1';
+var M={hist:{},saved:{},prices:{},game:'mega'};
+try{var st=JSON.parse(localStorage.getItem(KEY)||'null');if(st&&typeof st==='object')M=Object.assign(M,st)}catch(e){}
+var persist=function(){try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}};
+var S={game:G[M.game]?M.game:'mega',tab:'analise',win:0,mode:'freq',sel:null,marks:{},k:{},result:[],relaxed:0,chkKey:null,confirmClear:false,a:null};
+
+/* ---------- matemática ---------- */
+function comb(n,k){if(k<0||k>n)return 0;k=Math.min(k,n-k);var r=1;for(var i=1;i<=k;i++){r=r*(n-k+i)/i}return r}
+function size(c){return c.hi-c.lo+1}
+function priceOf(g){var p=M.prices[g];return typeof p==='number'&&p>=0?p:G[g].price}
+function costOf(g,k){return priceOf(g)*(g==='mania'?1:comb(k,G[g].pick))}
+function oddsOf(g,k){var c=G[g];if(g==='mania')return Math.round(comb(100,20)/comb(50,20));return Math.round(comb(size(c),c.pick)/comb(k,c.pick))}
+var rnd=function(){try{var a=new Uint32Array(1);crypto.getRandomValues(a);return (a[0]+0.5)/4294967296}catch(e){return Math.random()}};
+function pct(arr,p){if(!arr.length)return 0;var s=arr.slice().sort(function(a,b){return a-b});return s[Math.round((s.length-1)*p)]}
+function mean(arr){return arr.length?arr.reduce(function(a,b){return a+b},0)/arr.length:0}
+
+/* ---------- dados ---------- */
+function seeded(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var simCache={};
+function simDraws(g){
+  if(simCache[g])return simCache[g];
+  var c=G[g],r=seeded(c.hi*131+c.pick*17+g.length),out=[];
+  for(var i=1;i<=240;i++){
+    var pool=range(c.lo,c.hi);
+    for(var j=0;j<c.pick;j++){var x=j+Math.floor(r()*(pool.length-j));var t=pool[j];pool[j]=pool[x];pool[x]=t}
+    out.push({id:i,n:pool.slice(0,c.pick).sort(function(a,b){return a-b})});
+  }
+  return (simCache[g]=out);
+}
+function isSim(g){return !(M.hist[g]&&M.hist[g].length)}
+function getDraws(g){return isSim(g)?simDraws(g):M.hist[g]}
+function winDraws(g){var all=getDraws(g);return S.win?all.slice(-S.win):all}
+
+function analyze(g,draws){
+  var c=G[g],sz=size(c),N=draws.length;
+  var freq=new Array(sz).fill(0),last=new Array(sz).fill(-1),evens=[],sums=[],reps=[],runs=[];
+  draws.forEach(function(d,i){
+    var e=0,s=0,run=1,mr=1;
+    d.forEach(function(n,j){
+      freq[n-c.lo]++;last[n-c.lo]=i;if(n%2===0)e++;s+=n;
+      if(j>0){run=(n===d[j-1]+1)?run+1:1;if(run>mr)mr=run}
+    });
+    evens.push(e);sums.push(s);runs.push(mr);
+    if(i>0){var p=draws[i-1];reps.push(d.filter(function(n){return p.indexOf(n)>=0}).length)}
+  });
+  var delay=last.map(function(l){return l<0?N:N-1-l});
+  return {N:N,size:sz,freq:freq,delay:delay,evens:evens,sums:sums,reps:reps,runs:runs,
+    minF:Math.min.apply(null,freq),maxF:Math.max.apply(null,freq),maxD:Math.max.apply(null,delay.concat([1]))};
+}
+function bandsOf(a){
+  return {even:[pct(a.evens,.1),pct(a.evens,.9)],sum:[pct(a.sums,.1),pct(a.sums,.9)],
+    rep:[pct(a.reps,.1),pct(a.reps,.9)],run:pct(a.runs,.9)};
+}
+function maxRun(nums){var run=1,mr=1;for(var i=1;i<nums.length;i++){run=nums[i]===nums[i-1]+1?run+1:1;if(run>mr)mr=run}return mr}
+function passes(nums,f,b,prev){
+  if(f.even){var e=nums.filter(function(n){return n%2===0}).length;if(e<b.even[0]||e>b.even[1])return false}
+  if(f.sum){var s=nums.reduce(function(x,y){return x+y},0);if(s<b.sum[0]||s>b.sum[1])return false}
+  if(f.run&&maxRun(nums)>b.run)return false;
+  if(f.rep&&prev){var o=nums.filter(function(n){return prev.indexOf(n)>=0}).length;if(o<b.rep[0]||o>b.rep[1])return false}
+  return true;
+}
+function weightsOf(a,mode){
+  var w=[];
+  for(var i=0;i<a.size;i++){
+    var h=a.maxF>a.minF?(a.freq[i]-a.minF)/(a.maxF-a.minF):0,l=a.delay[i]/a.maxD;
+    w.push(mode==='hot'?1+3*h:mode==='late'?1+3*l:mode==='mix'?1+1.5*h+1.5*l:1);
+  }
+  return w;
+}
+function sample(cands,w,need,lo){
+  return cands.map(function(n){return {n:n,k:Math.pow(rnd(),1/w[n-lo])}})
+    .sort(function(x,y){return y.k-x.k}).slice(0,need).map(function(x){return x.n});
+}
+
+/* ---------- importação ---------- */
+function validPart(c,part){return part.length===c.pick&&new Set(part).size===c.pick&&part.every(function(n){return n>=c.lo&&n<=c.hi})}
+function parseDraws(g,text){
+  var c=G[g],per=g==='dupla'?2:1,need=c.pick*per,out=[],bad=0;
+  text.split(/\r?\n/).forEach(function(line){
+    line=line.trim();if(!line)return;
+    if(/bola\s*\d|dezena|concurso|data/i.test(line))return;
+    var clean=line.replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g,' ').replace(/\b\d{4}-\d{2}-\d{2}\b/g,' ');
+    var nums=(clean.match(/\d+/g)||[]).map(Number);
+    if(!nums.length)return;
+    var id=null,body;
+    if(nums.length===need)body=nums;
+    else if(nums.length>need){id=nums[0];body=nums.slice(1,need+1)}
+    else{bad++;return}
+    for(var p=0;p<per;p++){
+      var part=body.slice(p*c.pick,(p+1)*c.pick);
+      if(validPart(c,part))out.push({id:id==null?null:id+(p?0.5:0),n:part.slice().sort(function(a,b){return a-b})});
+      else bad++;
+    }
+  });
+  return {draws:out,bad:bad};
+}
+function orderDraws(ds,desc){
+  var all=ds.every(function(d){return d.id!=null});
+  if(all)return ds.slice().sort(function(a,b){return a.id-b.id});
+  return desc?ds.slice().reverse():ds;
+}
+function doImport(add){
+  var g=S.game,msg=$('#impMsg'),r=parseDraws(g,$('#paste').value);
+  if(!r.draws.length){msg.textContent='Nenhum sorteio válido encontrado. Cada linha precisa ter '+(G[g].pick*(g==='dupla'?2:1))+' dezenas dentro do intervalo '+pad(G[g].lo)+' a '+pad(G[g].hi)+'.';return}
+  var ds=orderDraws(r.draws,$('#order').value==='desc');
+  var cur=!isSim(g)?M.hist[g]:null;
+  if(add&&cur){
+    var ids={};cur.forEach(function(d){if(d.id!=null)ids[d.id]=1});
+    var fresh=ds.filter(function(d){return d.id==null||!ids[d.id]});
+    var merged=cur.concat(fresh);
+    ds=merged.every(function(d){return d.id!=null})?merged.sort(function(a,b){return a.id-b.id}):merged;
+  }
+  M.hist[g]=ds;persist();
+  msg.textContent='Histórico com '+fmt(ds.length)+' sorteios.'+(r.bad?' '+r.bad+' '+plural(r.bad,'linha ignorada','linhas ignoradas')+' por formato inválido.':'');
+  $('#paste').value='';renderDados();
+}
+
+/* ---------- gráficos ---------- */
+function histo(values,band,maxBins){
+  if(!values.length)return {items:[],w:1};
+  var mn=Math.min.apply(null,values),mx=Math.max.apply(null,values),span=mx-mn+1;
+  var w=span<=maxBins?1:Math.ceil(span/maxBins),nb=Math.ceil(span/w);
+  var bins=[];for(var i=0;i<nb;i++)bins.push({lo:mn+i*w,hi:Math.min(mn+i*w+w-1,mx),v:0});
+  values.forEach(function(v){bins[Math.floor((v-mn)/w)].v++});
+  return {w:w,items:bins.map(function(b){return {label:String(b.lo),value:b.v,on:!band||(b.hi>=band[0]&&b.lo<=band[1])}})};
+}
+function bars(el,items){
+  var max=Math.max.apply(null,items.map(function(i){return i.value}).concat([1]));
+  el.innerHTML='<div class="bars" role="img" aria-label="Gráfico de barras">'+items.map(function(i){
+    return '<div class="bar'+(i.on?'':' off')+'"><div class="col"><i style="height:'+(i.value/max*100).toFixed(1)+'%"></i></div><b>'+i.value+'</b><span>'+i.label+'</span></div>';
+  }).join('')+'</div>';
+}
+
+/* ---------- interface comum ---------- */
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('on')},1800)}
+function copyText(text){
+  var done=function(ok){
+    if(ok){toast('Copiado')}
+    else{$('#copyBox').hidden=false;var a=$('#copyArea');a.value=text;try{a.focus();a.select()}catch(e){}}
+  };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true)},function(){done(false)})}
+    else done(false);
+  }catch(e){done(false)}
+}
+function renderGames(){
+  $('#games').innerHTML=Object.keys(G).map(function(k){
+    return '<button class="g" role="tab" data-g="'+k+'" aria-selected="'+(k===S.game)+'"><i style="background:'+DOT[k]+'"></i>'+G[k].name+'</button>';
+  }).join('');
+}
+function setGame(g){
+  S.game=g;M.game=g;persist();S.sel=null;S.result=[];S.chkKey=null;
+  document.documentElement.dataset.game=g;
+  renderGames();renderCurrent();
+}
+function show(tab){
+  if(TABS.indexOf(tab)<0)tab='analise';
+  S.tab=tab;
+  TABS.forEach(function(t){$('#p-'+t).hidden=t!==tab});
+  $$('#tabs button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.tab===tab))});
+  renderCurrent();
+}
+function renderCurrent(){({analise:renderAnalise,gerador:renderGerador,jogos:renderJogos,dados:renderDados})[S.tab]()}
+function bubbles(nums,fixed,hits){
+  return nums.map(function(n){
+    var cls='b'+(hits&&hits.indexOf(n)>=0?' m':'')+(fixed&&fixed.indexOf(n)>=0?' fx':'');
+    return '<span class="'+cls+'">'+pad(n)+'</span>';
+  }).join('');
+}
+
+/* ---------- aba Análise ---------- */
+function renderAnalise(){
+  var g=S.game,c=G[g],draws=winDraws(g),a=analyze(g,draws.map(function(d){return d.n}));
+  S.a=a;
+  $('#simBanner').innerHTML=isSim(g)?'<div class="banner">Demonstração: estes números são <b>simulados</b>, não são resultados oficiais. Use <b>Dados → Atualizar último resultado</b> para consultar a Caixa ou importe o histórico oficial.</div>':'';
+  $('#win').value=String(S.win);
+  $$('#modeSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===S.mode))});
+  var lastId=draws.length&&draws[draws.length-1].id!=null?Math.floor(draws[draws.length-1].id):'—';
+  $('#stats').innerHTML=[
+    ['Sorteios',fmt(a.N)],['Último concurso',lastId],['Soma média',fmt(mean(a.sums),0)],['Pares por sorteio',fmt(mean(a.evens),1)]
+  ].map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>'}).join('');
+  drawHeat();
+  var idx=range(0,a.size-1);
+  var hot=idx.slice().sort(function(x,y){return a.freq[y]-a.freq[x]||x-y}).slice(0,10);
+  var late=idx.slice().sort(function(x,y){return a.delay[y]-a.delay[x]||x-y}).slice(0,10);
+  $('#topHot').innerHTML=hot.map(function(i){return '<span class="chip"><b>'+pad(i+c.lo)+'</b><em>'+a.freq[i]+'×</em></span>'}).join('');
+  $('#topLate').innerHTML=late.map(function(i){return '<span class="chip"><b>'+pad(i+c.lo)+'</b><em>'+a.delay[i]+' sem sair</em></span>'}).join('');
+  if(a.N<2)return;
+  var b=bandsOf(a);
+  var he=histo(a.evens,b.even,16);bars($('#chEven'),he.items);
+  $('#nEven').textContent='Barras fortes: faixa de '+b.even[0]+' a '+b.even[1]+' pares, que cobre cerca de 80% dos sorteios. O eixo mostra quantos pares saíram.';
+  var hs=histo(a.sums,b.sum,12);bars($('#chSum'),hs.items);
+  $('#nSum').textContent='Cada barra agrupa '+hs.w+' '+plural(hs.w,'valor','valores')+' de soma, a partir do rótulo. Faixa central: '+b.sum[0]+' a '+b.sum[1]+'.';
+  var hr=histo(a.reps,b.rep,16);bars($('#chRep'),hr.items);
+  $('#nRep').textContent='Quantas dezenas de um sorteio já tinham saído no anterior. Faixa central: '+b.rep[0]+' a '+b.rep[1]+'.';
+}
+function drawHeat(){
+  var g=S.game,c=G[g],a=S.a;if(!a)return;
+  var el=$('#heat');el.style.setProperty('--cols',c.cols);
+  var cells='';
+  for(var n=c.lo;n<=c.hi;n++){
+    var i=n-c.lo,h=S.mode==='freq'?(a.maxF>a.minF?(a.freq[i]-a.minF)/(a.maxF-a.minF):0):a.delay[i]/a.maxD;
+    cells+='<button class="cell'+(h>=0.62?' hi':'')+(S.sel===n?' sel':'')+'" data-n="'+n+'" style="--h:'+h.toFixed(3)+'" aria-label="Dezena '+pad(n)+'">'+pad(n)+'</button>';
+  }
+  el.innerHTML=cells;
+  $('#legend').innerHTML=S.mode==='freq'
+    ?'<span>menos sorteada: '+a.minF+'×</span><span>mais sorteada: '+a.maxF+'×</span>'
+    :'<span>saiu agora: 0</span><span>mais atrasada: '+a.maxD+'</span>';
+  if(S.sel==null){$('#cellInfo').textContent='Toque em uma dezena para ver os detalhes.';return}
+  var i2=S.sel-c.lo,f=a.freq[i2],d=a.delay[i2],exp=a.N*c.pick/a.size;
+  $('#cellInfo').innerHTML='<b>'+pad(S.sel)+'</b> saiu '+f+' '+plural(f,'vez','vezes')+' em '+a.N+' sorteios ('+fmt(f/a.N*100,1)+'%; o esperado seria '+fmt(exp,1)+'). '
+    +(f===0?'Ainda não saiu neste período.':d===0?'Saiu no último sorteio.':'Está há '+d+' '+plural(d,'sorteio','sorteios')+' sem sair.');
+}
+
+/* ---------- aba Gerador ---------- */
+function curK(){var c=G[S.game];return clamp(S.k[S.game]||c.kmin,c.kmin,c.kmax)}
+function renderGerador(){
+  var g=S.game,c=G[g],k=curK();
+  $('#kSel').innerHTML=range(c.kmin,c.kmax).map(function(n){
+    return '<option value="'+n+'"'+(n===k?' selected':'')+'>'+n+' dezenas · '+money(costOf(g,n))+'</option>';
+  }).join('');
+  $('#kSel').disabled=c.kmin===c.kmax;
+  $('#price').value=String(priceOf(g));
+  updateGenUI();drawPick();renderResult();
+}
+function updateGenUI(){
+  var g=S.game,c=G[g],k=curK(),simple=k===c.pick,rand=$('#strat').value==='rand';
+  $('#kInfo').textContent='Chance de acertar o prêmio máximo em cada jogo: 1 em '+fmt(oddsOf(g,k))+'. Valores de referência da aposta simples: confira o preço atual na lotérica e ajuste o campo acima.'+(g==='mania'?' Na Lotomania, o prêmio máximo é acertar 20 das 20 dezenas sorteadas.':'')+(g==='dia'?' O Mês de Sorte é sorteado ao acaso em cada jogo.':'');
+  var off=!simple||rand;
+  $('#filters').disabled=off;
+  $$('#filters input').forEach(function(i){i.disabled=off});
+  $('#fNote').textContent=!simple?'Os filtros valem para apostas simples, com '+c.pick+' dezenas.':rand?'O modo aleatório puro ignora os filtros.':'';
+}
+function drawPick(){
+  var g=S.game,c=G[g],marks=S.marks[g]||{};
+  var el=$('#pick');el.style.setProperty('--cols',c.cols);
+  var cells='';
+  for(var n=c.lo;n<=c.hi;n++)cells+='<button class="cell'+(marks[n]?' '+marks[n]:'')+'" data-n="'+n+'" aria-label="Dezena '+pad(n)+'">'+pad(n)+'</button>';
+  el.innerHTML=cells;
+  var f=Object.keys(marks).filter(function(n){return marks[n]==='f'}).length,x=Object.keys(marks).filter(function(n){return marks[n]==='x'}).length;
+  $('#markInfo').textContent=f+' '+plural(f,'fixa','fixas')+' · '+x+' '+plural(x,'excluída','excluídas');
+}
+function runGenerate(){
+  var g=S.game,c=G[g],k=curK(),out=$('#genOut');
+  var qty=clamp(Math.floor(+$('#qty').value)||1,1,50);
+  var marks=S.marks[g]||{};
+  var fixed=Object.keys(marks).filter(function(n){return marks[n]==='f'}).map(Number).sort(function(a,b){return a-b});
+  var exc=Object.keys(marks).filter(function(n){return marks[n]==='x'}).map(Number);
+  var cands=range(c.lo,c.hi).filter(function(n){return exc.indexOf(n)<0&&fixed.indexOf(n)<0});
+  var need=k-fixed.length;
+  if(need<0){out.innerHTML='<div class="banner">Você fixou '+fixed.length+' dezenas, mas cada jogo tem '+k+'. Remova algumas fixas ou aumente as dezenas por jogo.</div>';S.result=[];return}
+  if(cands.length<need){out.innerHTML='<div class="banner">Restam só '+cands.length+' dezenas livres e cada jogo precisa de mais '+need+'. Remova algumas exclusões.</div>';S.result=[];return}
+  var strat=$('#strat').value,draws=winDraws(g),a=analyze(g,draws.map(function(d){return d.n}));
+  var useF=k===c.pick&&strat!=='rand'&&a.N>=20,b=a.N>=2?bandsOf(a):null;
+  var prev=a.N?draws[a.N-1].n:null;
+  var f={even:$('#fEven').checked,sum:$('#fSum').checked,run:$('#fRun').checked,rep:$('#fRep').checked};
+  var w=weightsOf(a,strat),seen={},games=[],relaxed=0;
+  for(var q=0;q<qty;q++){
+    var best=null,ok=false;
+    for(var t=0;t<400;t++){
+      var nums=fixed.concat(sample(cands,w,need,c.lo)).sort(function(x,y){return x-y});
+      var key=nums.join(',');
+      if(seen[key])continue;
+      best=nums;
+      if(!useF||passes(nums,f,b,prev)){ok=true;break}
+    }
+    if(!best)break;
+    seen[best.join(',')]=1;
+    if(!ok)relaxed++;
+    games.push({nums:best,mes:g==='dia'?1+Math.floor(rnd()*12):null});
+  }
+  S.result=games;S.relaxed=relaxed;S.fixed=fixed;
+  renderResult();
+  try{out.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}
+}
+function gameMeta(nums){
+  var e=nums.filter(function(n){return n%2===0}).length,s=nums.reduce(function(x,y){return x+y},0);
+  return 'soma '+s+' · '+e+' '+plural(e,'par','pares')+' · '+(nums.length-e)+' '+plural(nums.length-e,'ímpar','ímpares');
+}
+function renderResult(){
+  var out=$('#genOut'),g=S.game,r=S.result;
+  if(!r.length){out.innerHTML='';return}
+  var k=r[0].nums.length,total=costOf(g,k)*r.length;
+  out.innerHTML='<div class="card"><h2>'+r.length+' '+plural(r.length,'jogo gerado','jogos gerados')+'</h2>'
+    +'<p>'+r.length+' × '+k+' dezenas · custo total <b>'+money(total)+'</b> · chance de acertar o prêmio máximo em cada jogo: 1 em '+fmt(oddsOf(g,k))+'</p>'
+    +(S.relaxed?'<div class="banner">'+S.relaxed+' '+plural(S.relaxed,'jogo não passou','jogos não passaram')+' em todos os filtros após 400 tentativas e foi gerado sem eles. Desmarque algum filtro ou use menos dezenas fixas.</div>':'')
+    +'<ul class="list">'+r.map(function(x,i){
+      return '<li class="game"><span class="gi">'+pad(i+1)+'</span><div><div class="nums">'+bubbles(x.nums,S.fixed)+'</div><p class="meta">'+gameMeta(x.nums)+(x.mes?' · Mês de Sorte: '+MESES[x.mes-1]:'')+'</p></div><button class="mini" data-save="'+i+'">Salvar</button></li>';
+    }).join('')+'</ul>'
+    +'<div class="row"><button class="btn" id="saveAll">Salvar todos</button><button class="btn ghost" id="copyGen">Copiar jogos</button></div>'
+    +'<p class="note">Cada combinação tem exatamente a mesma chance de sair. As estratégias mudam como os jogos são escolhidos, não a probabilidade de ganhar.</p></div>';
+}
+function saveGame(x){
+  var g=S.game,list=M.saved[g]||(M.saved[g]=[]),key=x.nums.join(',');
+  if(list.some(function(y){return y.nums.join(',')===key}))return false;
+  list.push({nums:x.nums,mes:x.mes||null});persist();return true;
+}
+function gamesText(g,list){
+  return G[g].name+'\n'+list.map(function(x,i){return 'Jogo '+pad(i+1)+': '+x.nums.map(pad).join(' ')+(x.mes?' · Mês de Sorte: '+MESES[x.mes-1]:'')}).join('\n');
+}
+
+/* ---------- aba Meus jogos ---------- */
+function parseCheck(text){
+  var g=S.game,c=G[g];
+  var nums=(text.match(/\d+/g)||[]).map(Number);
+  if(!nums.length)return {draws:null,msg:'Digite as dezenas sorteadas para ver os acertos.'};
+  var per=g==='dupla'&&nums.length===c.pick*2?2:1;
+  if(nums.length!==c.pick*per)return {draws:null,msg:'Informe '+c.pick+' dezenas'+(g==='dupla'?' (ou '+c.pick*2+', nos dois sorteios)':'')+'. Você digitou '+nums.length+'.'};
+  var out=[];
+  for(var p=0;p<per;p++){var part=nums.slice(p*c.pick,(p+1)*c.pick);if(!validPart(c,part))return {draws:null,msg:'As dezenas devem ser diferentes e ficar entre '+pad(c.lo)+' e '+pad(c.hi)+'.'};out.push(part)}
+  return {draws:out,msg:''};
+}
+function renderJogos(){
+  var g=S.game,c=G[g],list=M.saved[g]||[];
+  $('#chkIn').placeholder='Ex.: '+range(0,c.pick-1).slice(0,Math.min(c.pick,6)).map(function(i){return pad(c.lo+1+i*2)}).join(' ');
+  var chk=parseCheck($('#chkIn').value),drawn=chk.draws;
+  var union=drawn?[].concat.apply([],drawn):null,prizes=0;
+  var html=list.length?'<div class="card"><h2>'+c.name+' · '+list.length+' '+plural(list.length,'jogo salvo','jogos salvos')+'</h2><ul class="list">'+list.map(function(x,i){
+    var hs=drawn?drawn.map(function(d){return x.nums.filter(function(n){return d.indexOf(n)>=0}).length}):null,tag='';
+    if(hs){
+      var best=Math.max.apply(null,hs),tier=c.tiers[best];
+      if(tier){prizes++;tag='<span class="tag">'+tier+'</span>'}
+    }
+    return '<li class="game"><span class="gi">'+pad(i+1)+'</span><div><div class="nums">'+bubbles(x.nums,null,union)+'</div><p class="meta">'+(hs?(hs.length>1?'Acertos: '+hs.join(' e '):'Acertos: '+hs[0]):x.nums.length+' dezenas')+(x.mes?' · Mês de Sorte: '+MESES[x.mes-1]:'')+tag+'</p></div><button class="mini" data-del="'+i+'">Excluir</button></li>';
+  }).join('')+'</ul></div>':'<div class="card"><h2>Nenhum jogo salvo</h2><p class="note">Gere jogos na aba Gerador e toque em Salvar. Eles ficam guardados neste navegador.</p></div>';
+  $('#saved').innerHTML=html;
+  $('#chkMsg').textContent=drawn?(list.length?prizes+' de '+list.length+' '+plural(list.length,'jogo','jogos')+' na faixa de premiação.':'Salve jogos para conferir.'):chk.msg;
+  $('#copyAll').disabled=!list.length;$('#clearAll').disabled=!list.length;
+  $('#clearAll').textContent=S.confirmClear?'Confirmar: apagar todos':'Apagar todos';
+}
+
+/* ---------- aba Dados ---------- */
+function renderDados(){
+  var g=S.game,all=getDraws(g),first=all[0],last=all[all.length-1];
+  var range_=first&&first.id!=null?' (concursos '+Math.floor(first.id)+' a '+Math.floor(last.id)+')':'';
+  $('#dataStatus').innerHTML=isSim(g)
+    ?'<b>'+G[g].name+':</b> usando '+all.length+' sorteios <b>simulados</b> de exemplo. Importe resultados reais para uma análise de verdade.'
+    :'<b>'+G[g].name+':</b> '+fmt(all.length)+' sorteios importados'+range_+'. Os dados ficam guardados só neste navegador.';
+  $('#useSim').hidden=isSim(g);
+}
+
+/* ---------- atualização online: serviço de resultados do Portal CAIXA ---------- */
+var CAIXA_CODES={mega:'megasena',facil:'lotofacil',quina:'quina',mania:'lotomania',dupla:'duplasena',dia:'diadesorte'};
+function normalizeCaixaResult(data,g){
+  var draws=[];
+  var id=Number(data.numero||data.numeroConcurso||data.concurso);
+  var date=data.dataApuracao||data.dataSorteio||'';
+  if(g==='dupla'){
+    var one=data.listaDezenas1||data.dezenasSorteio1||data.listaDezenas;
+    var two=data.listaDezenas2||data.dezenasSorteio2;
+    [one,two].forEach(function(arr,idx){
+      if(Array.isArray(arr)){
+        var ns=arr.map(Number);
+        if(validPart(G[g],ns))draws.push({id:isFinite(id)?id+(idx?0.5:0):null,n:ns.sort(function(a,b){return a-b}),date:date});
+      }
+    });
+  }else{
+    var arr=data.listaDezenas||data.dezenasSorteadasOrdemSorteio||data.dezenas;
+    if(Array.isArray(arr)){
+      var ns=arr.map(Number);
+      if(validPart(G[g],ns))draws.push({id:isFinite(id)?id:null,n:ns.sort(function(a,b){return a-b}),date:date});
+    }
+  }
+  return {draws:draws,id:id,date:date};
+}
+async function refreshAllCaixa(){
+  var btn=$('#refreshAllCaixa'),status=$('#liveStatus');
+  if(!btn)return;
+  btn.disabled=true;btn.textContent='Atualizando 6 loterias compatíveis...';
+  var ok=0,errors=[];
+  try{
+    for(var g of Object.keys(CAIXA_CODES)){
+      try{
+        var url='https://servicebus2.caixa.gov.br/portaldeloterias/api/'+CAIXA_CODES[g];
+        var response=await fetch(url,{method:'GET',headers:{'Accept':'application/json, text/plain, */*','X-Requested-With':'XMLHttpRequest'},cache:'no-store'});
+        if(!response.ok)throw new Error('HTTP '+response.status);
+        var data=await response.json(),parsed=normalizeCaixaResult(data,g);
+        if(!parsed.draws.length)throw new Error('sem dezenas válidas');
+        var old=isSim(g)?[]:(M.hist[g]||[]),ids={};
+        old.forEach(function(d){if(d.id!=null)ids[String(d.id)]=1});
+        parsed.draws.forEach(function(d){if(d.id==null||!ids[String(d.id)])old.push(d)});
+        old.sort(function(a,b){return (a.id==null?0:a.id)-(b.id==null?0:b.id)});
+        M.hist[g]=old;ok++;
+      }catch(e){errors.push(G[g].name+': '+(e&&e.message?e.message:'falha'))}
+    }
+    persist();renderCurrent();
+    status.textContent=ok+' de 6 modalidades com análise automática atualizadas'+(errors.length?' · '+errors.join('; '):'')+' · '+new Date().toLocaleString('pt-BR');
+  }finally{btn.disabled=false;btn.textContent='↻ Atualizar as 6 loterias compatíveis'}
+}
+async function refreshCaixa(){
+  var btn=$('#refreshCaixa'),status=$('#liveStatus');
+  if(!btn)return;
+  btn.disabled=true;btn.textContent='Consultando...';status.textContent='Buscando o resultado mais recente...';
+  try{
+    var code=CAIXA_CODES[S.game];
+    var url='https://servicebus2.caixa.gov.br/portaldeloterias/api/'+code;
+    var response=await fetch(url,{method:'GET',headers:{'Accept':'application/json, text/plain, */*','X-Requested-With':'XMLHttpRequest'},cache:'no-store'});
+    if(!response.ok)throw new Error('A Caixa respondeu HTTP '+response.status+'.');
+    var data=await response.json();
+    var parsed=normalizeCaixaResult(data,S.game);
+    if(!parsed.draws.length)throw new Error('A resposta não trouxe dezenas válidas para '+G[S.game].name+'.');
+    var old=isSim(S.game)?[]:(M.hist[S.game]||[]);
+    var ids={};old.forEach(function(d){if(d.id!=null)ids[String(d.id)]=1});
+    parsed.draws.forEach(function(d){if(d.id==null||!ids[String(d.id)])old.push(d)});
+    old.sort(function(a,b){return (a.id==null?0:a.id)-(b.id==null?0:b.id)});
+    M.hist[S.game]=old;persist();
+    var contest=parsed.id?'Concurso '+parsed.id:'Último concurso';
+    status.textContent=contest+(parsed.date?' · '+parsed.date:'')+' · '+parsed.draws.map(function(d){return d.n.map(pad).join(' ')}).join(' / ')+' · atualizado agora.';
+    renderCurrent();
+  }catch(err){
+    status.textContent='Não foi possível consultar automaticamente: '+(err&&err.message?err.message:'erro de conexão')+' Confira a Caixa ou importe os resultados manualmente.';
+  }finally{btn.disabled=false;btn.textContent='↻ Atualizar último resultado'}
+}
+
+
+/* ---------- pesquisa e links oficiais de todas as modalidades ---------- */
+var OFFICIAL_LOTTERIES=[
+  ['Mega-Sena','Mega-Sena'],['Lotofácil','Lotofácil'],['Quina','Quina'],
+  ['Lotomania','Lotomania'],['Timemania','Timemania'],['Dupla Sena','Dupla Sena'],
+  ['Dia de Sorte','Dia de Sorte'],['Super Sete','Super Sete'],
+  ['+Milionária','+Milionária'],['Federal','Federal'],['Loteca','Loteca']
+];
+function renderLotteryLinks(query){
+  var q=(query||'').trim().toLocaleLowerCase('pt-BR');
+  var target=$('#linksLoterias');
+  if(!target)return;
+  var rows=OFFICIAL_LOTTERIES.filter(function(x){return x[0].toLocaleLowerCase('pt-BR').indexOf(q)>=0;});
+  target.innerHTML=rows.length?rows.map(function(x){
+    var url='https://servicebus2.caixa.gov.br/portaldeloterias/api/resultados?modalidade='+encodeURIComponent(x[1]);
+    return '<a class="lottery-link" href="'+url+'" target="_blank" rel="noopener noreferrer"><span>'+x[0]+'<br><small>Resultado / dados oficiais</small></span><span aria-hidden="true">↗</span></a>';
+  }).join(''):'<p class="note">Nenhuma modalidade encontrada. Tente outro nome.</p>';
+}
+var searchInput=$('#buscaLoteria');
+if(searchInput){
+  renderLotteryLinks('');
+  searchInput.addEventListener('input',function(){renderLotteryLinks(searchInput.value)});
+}
+
+/* ---------- eventos ---------- */
+$('#games').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(b)setGame(b.dataset.g)});
+$('#tabs').addEventListener('click',function(e){
+  var b=e.target.closest('[data-tab]');if(!b)return;
+  show(b.dataset.tab);try{window.scrollTo(0,0);if(location.hash.slice(1)!==b.dataset.tab)location.hash=b.dataset.tab}catch(x){}
+});
+window.addEventListener('hashchange',function(){var t=location.hash.slice(1);if(TABS.indexOf(t)>=0&&t!==S.tab)show(t)});
+$('#win').addEventListener('change',function(){S.win=+$('#win').value;renderAnalise()});
+$('#modeSeg').addEventListener('click',function(e){var b=e.target.closest('[data-mode]');if(!b)return;S.mode=b.dataset.mode;renderAnalise()});
+$('#heat').addEventListener('click',function(e){var b=e.target.closest('[data-n]');if(!b)return;var n=+b.dataset.n;S.sel=S.sel===n?null:n;drawHeat()});
+
+$('#kSel').addEventListener('change',function(){S.k[S.game]=+$('#kSel').value;updateGenUI()});
+$('#strat').addEventListener('change',updateGenUI);
+$('#price').addEventListener('change',function(){
+  var v=parseFloat($('#price').value);
+  if(isFinite(v)&&v>=0){M.prices[S.game]=v;persist()}
+  var k=curK();renderGerador();$('#kSel').value=String(k);updateGenUI();
+});
+$('#pick').addEventListener('click',function(e){
+  var b=e.target.closest('[data-n]');if(!b)return;
+  var g=S.game,m=S.marks[g]||(S.marks[g]={}),n=b.dataset.n;
+  m[n]=!m[n]?'f':m[n]==='f'?'x':undefined;if(!m[n])delete m[n];
+  drawPick();
+});
+$('#clearMarks').addEventListener('click',function(){S.marks[S.game]={};drawPick()});
+$('#genBtn').addEventListener('click',runGenerate);
+$('#genOut').addEventListener('click',function(e){
+  var s=e.target.closest('[data-save]');
+  if(s){var x=S.result[+s.dataset.save];toast(x&&saveGame(x)?'Jogo salvo':'Esse jogo já estava salvo');return}
+  if(e.target.id==='saveAll'){var n=0;S.result.forEach(function(x){if(saveGame(x))n++});toast(n+' '+plural(n,'jogo salvo','jogos salvos'));return}
+  if(e.target.id==='copyGen')copyText(gamesText(S.game,S.result));
+});
+$('#chkIn').addEventListener('input',renderJogos);
+$('#chkLast').addEventListener('click',function(){
+  var g=S.game,all=getDraws(g),take=g==='dupla'?2:1,l=all.slice(-take);
+  $('#chkIn').value=l.map(function(d){return d.n.map(pad).join(' ')}).join('  ');renderJogos();
+});
+$('#saved').addEventListener('click',function(e){
+  var d=e.target.closest('[data-del]');if(!d)return;
+  (M.saved[S.game]||[]).splice(+d.dataset.del,1);persist();renderJogos();
+});
+$('#copyAll').addEventListener('click',function(){copyText(gamesText(S.game,M.saved[S.game]||[]))});
+$('#clearAll').addEventListener('click',function(){
+  if(!S.confirmClear){S.confirmClear=true;renderJogos();clearTimeout(S.cc);S.cc=setTimeout(function(){S.confirmClear=false;if(S.tab==='jogos')renderJogos()},4000);return}
+  S.confirmClear=false;M.saved[S.game]=[];persist();renderJogos();
+});
+if($('#refreshCaixa'))$('#refreshCaixa').addEventListener('click',refreshCaixa);
+if($('#refreshAllCaixa'))$('#refreshAllCaixa').addEventListener('click',refreshAllCaixa);
+$('#impReplace').addEventListener('click',function(){doImport(false)});
+$('#impAdd').addEventListener('click',function(){doImport(true)});
+$('#useSim').addEventListener('click',function(){delete M.hist[S.game];persist();$('#impMsg').textContent='';renderDados()});
+$('#copyClose').addEventListener('click',function(){$('#copyBox').hidden=true});
+
+document.documentElement.dataset.game=S.game;
+renderGames();
+show((location.hash||'').slice(1));
+})();
+</script>
+
+</body></html>
